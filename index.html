@@ -68,7 +68,7 @@ body {
   position: absolute; inset: 0;
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition: transform var(--turn) cubic-bezier(.55,.05,.25,1);
+  transition: transform var(--turn) cubic-bezier(.62,0,.38,1); /* symmetric, so half the time = half the turn */
 }
 .leaf.flipped { transform: rotateY(-180deg); }
 
@@ -80,6 +80,12 @@ body {
   box-shadow: 0 1px 1px rgba(0,0,0,.06), 0 22px 40px -20px var(--shadow);
 }
 .front { background: var(--paper); }
+/* Mobile Safari can ignore backface-visibility and show a page's mirror image,
+   so swap which side is shown exactly halfway through each turn. */
+.leaf .front { transform: translateZ(.5px); visibility: visible; transition: visibility 0s linear calc(var(--turn) / 2); }
+.leaf.flipped .front { visibility: hidden; }
+.leaf .back { visibility: hidden; transition: visibility 0s linear calc(var(--turn) / 2); }
+.leaf.flipped .back { visibility: visible; }
 .back {
   transform: rotateY(180deg);
   border-radius: 4px 2px 2px 4px;
@@ -93,7 +99,7 @@ body {
 /* paper grain over the printed pages too */
 .front::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .15  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); mix-blend-mode: multiply; opacity: .6;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .15  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); opacity: .6;
 }
 
 /* centre fold: shading toward the spine on both pages of the open spread */
@@ -109,11 +115,11 @@ body {
 .front .shade { background: linear-gradient(90deg, rgba(35,24,8,.55), rgba(35,24,8,.18) 70%, rgba(35,24,8,.1)); }
 .back  .shade { background: linear-gradient(270deg, rgba(35,24,8,.5), rgba(35,24,8,.15) 70%, rgba(35,24,8,.08)); }
 /* forward turn */
-.leaf.fwd .front .shade { animation: dim var(--turn) cubic-bezier(.55,.05,.25,1) both; }
-.leaf.fwd .back  .shade { animation: brighten var(--turn) cubic-bezier(.55,.05,.25,1) both; }
+.leaf.fwd .front .shade { animation: dim var(--turn) cubic-bezier(.62,0,.38,1) both; }
+.leaf.fwd .back  .shade { animation: brighten var(--turn) cubic-bezier(.62,0,.38,1) both; }
 /* backward turn */
-.leaf.rev .front .shade { animation: brighten var(--turn) cubic-bezier(.55,.05,.25,1) both; }
-.leaf.rev .back  .shade { animation: dim var(--turn) cubic-bezier(.55,.05,.25,1) both; }
+.leaf.rev .front .shade { animation: brighten var(--turn) cubic-bezier(.62,0,.38,1) both; }
+.leaf.rev .back  .shade { animation: dim var(--turn) cubic-bezier(.62,0,.38,1) both; }
 /* the page underneath sits in the turning page's shadow, which lifts or falls */
 .leaf.under-fwd .front .shade { animation: lift var(--turn) ease-out both; }
 .leaf.under-rev .front .shade { animation: fall var(--turn) ease-in both; }
